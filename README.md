@@ -220,9 +220,16 @@ git ls-files (each repo)          capabilities.json            graphify-out/grap
 
 ## Keeping the map up to date
 
-The map is regenerated from the code, so most changes need nothing but a
-rebuild. Only `capabilities.json` is hand-written, and the check tells you
-exactly when it needs attention.
+The [public map](https://xian-technology.github.io/xian-map/) checks for
+changes at 17 minutes past every hour. GitHub Actions compares the default
+branch of each included repo with the [published revisions](https://xian-technology.github.io/xian-map/revisions.txt).
+Several pushes can land in one refresh. Feature branches appear after merge.
+The local `out/` folder follows the checkouts on disk when you run the build.
+
+The refresh updates files, line counts, imports and structural call graphs.
+The build logs flag drift as a warning and the map groups unmatched files by
+folder. Review `capabilities.json` when responsibilities or runtime protocols
+change. The generator cannot infer a new service boundary or rewrite a summary.
 
 ### Routine
 
@@ -275,9 +282,15 @@ change, and the tests tell it when it is done.
 
 ## Publishing to GitHub Pages
 
-After tests pass on a push to `main`, GitHub Actions checks out the workspace
-repos, refreshes their structural Graphify graphs, and publishes the map via
-`gh-pages`. The `pages-build` environment uses `XIAN_BRIDGE_APP_CLIENT_ID`
+After tests pass on a push to `xian-map/main`, GitHub Actions rebuilds the
+map and publishes it via `gh-pages`. Hourly runs and **Actions → CI → Run workflow**
+on `main` skip the rebuild and publication when the latest successful Pages
+build already covers the same repositories and commits. The check uses the
+default branches of the workspace repos, including `xian-meta` for the
+manifest. It retries an unsuccessful deployment on the next run. GitHub can
+[delay scheduled runs or disable them after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+The `pages-build` environment uses `XIAN_BRIDGE_APP_CLIENT_ID`
 and the `XIAN_BRIDGE_APP_PRIVATE_KEY` secret to obtain a short-lived,
 read-only token for `xian-bridge`.
 
@@ -298,9 +311,13 @@ https://xian-technology.github.io/xian-map/ a minute later. It needs `git`, `pyt
 and an authenticated `gh`.
 
 A private repo in `show_private` appears in full: its capabilities, files,
-links and texts. Its GitHub links only open for people with access to it.
+links, commit and texts. Its GitHub links only open for people with access to it.
 Add a repo there only when its owner wants it public on the map; any other
 private repo, including one that turns private later, stays hidden.
+
+The CI publisher records only included repositories in `revisions.txt`.
+A manual publication from local files has no such record, so the next
+automated check rebuilds from GitHub.
 
 Private repos are only left out of the published page. The local build
 (`python3 build.py`) still shows everything, and `capabilities.json` in this

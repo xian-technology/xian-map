@@ -15,8 +15,35 @@ workspace=$(dirname "$repo_root")
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
+# In CI the map, manifest and approved private checkout are already on disk.
+# Probe public default branches before cloning, then record the actual checkouts
+# after cloning so a push during the build cannot be marked as published early.
+revisions() {
+  local name url sha
+  git -C "$repo_root" log -1 --format="xian-map %H"
+  while IFS=$'\t' read -r name url; do
+    if [ -e "$workspace/$name/.git" ]; then
+      sha=$(git -C "$workspace/$name" rev-parse HEAD)
+    else
+      sha=$(git ls-remote --exit-code "$url" HEAD | cut -f1)
+    fi
+    printf '%s %s\n' "$name" "$sha"
+  done < "$work/included"
+}
+
+read_published_revisions() {
+  local deployed
+  deployed=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status == "built") | .commit')
+  if [ -n "$deployed" ]; then
+    # A manual publication or a map predating the snapshot has no revisions file.
+    gh api -H 'Accept: application/vnd.github.raw+json' \
+      "repos/$GITHUB_REPOSITORY/contents/revisions.txt?ref=$deployed" > "$work/published" ||
+      rm -f "$work/published"
+  fi
+}
+
 build_site() {
-  local site=$1 fresh_workspace=$2 name remote visibility
+  local site=$1 mode=$2 name remote visibility url
   local -a excludes=()
 
   # Only manifest entries have a known GitHub identity. External systems have no checkout.
@@ -35,37 +62,52 @@ for name in sorted(slugs.keys() | repos.keys()):
         print(name, remote, sep="\t")
 PYTHON
 
+  : > "$work/included"
   while IFS=$'\t' read -r name remote; do
     visibility=UNKNOWN
     if [ -n "$remote" ]; then
       visibility=$(gh repo view "$remote" --json visibility -q .visibility 2>/dev/null) || visibility=UNKNOWN
     fi
-    if [ "$visibility" = PUBLIC ]; then
-      if [ "$fresh_workspace" = yes ] && [ ! -e "$workspace/$name/.git" ]; then
-        git clone --quiet --depth 1 "https://github.com/$remote.git" "$workspace/$name"
-      fi
-    elif [[ " ${show_private[*]} " == *" $name "* ]]; then
+    if [[ " ${show_private[*]} " == *" $name "* ]]; then
       echo "showing $name ($visibility, listed in show_private)"
-      if [ "$fresh_workspace" = yes ] && [ ! -e "$workspace/$name/.git" ]; then
+      if [ "$mode" != manual ] && [ ! -e "$workspace/$name/.git" ]; then
         echo "Missing the approved checkout for $name" >&2
         return 1
       fi
-    else
+    elif [ "$visibility" != PUBLIC ]; then
       echo "leaving out $name ($visibility)"
       excludes+=(--exclude "$name")
       continue
     fi
-    if [ "$fresh_workspace" = yes ]; then
-      git -C "$workspace/$name" log -1 --format="$name %H"
-    fi
+    printf '%s\thttps://github.com/%s.git\n' "$name" "$remote" >> "$work/included"
   done < "$work/candidates"
 
-  if [ "$fresh_workspace" = yes ]; then
+  if [ "$mode" = refresh ]; then
+    read_published_revisions
+    revisions > "$work/current"
+    if cmp -s "$work/current" "$work/published"; then
+      echo "The published map already covers these revisions."
+      return
+    fi
+  fi
+  if [ "$mode" != manual ]; then
+    while IFS=$'\t' read -r name url; do
+      if [ ! -e "$workspace/$name/.git" ]; then
+        git clone --quiet --depth 1 "$url" "$workspace/$name"
+      fi
+    done < "$work/included"
+    revisions | tee "$work/revisions.txt"
     python3 "$workspace/xian-meta/scripts/graphify_workspace.py" refresh
+    if ! python3 "$repo_root/build.py" --check ${excludes[@]+"${excludes[@]}"}; then
+      echo "::warning::Review the map drift findings above. Unmatched files will appear by folder."
+    fi
   fi
   python3 "$repo_root/build.py" --out "$work/build" ${excludes[@]+"${excludes[@]}"}
   mkdir -p "$site"
   cp "$work/build/code-map.html" "$site/index.html"
+  if [ "$mode" != manual ]; then
+    cp "$work/revisions.txt" "$site/revisions.txt"
+  fi
 }
 
 publish_site() {
@@ -86,6 +128,10 @@ publish_site() {
   touch "$work/deploy/.nojekyll"
   git -C "$work/deploy" init -q -b gh-pages
   git -C "$work/deploy" add index.html .nojekyll
+  if [ "$2" = ci ]; then
+    cp "$(dirname "$index")/revisions.txt" "$work/deploy/revisions.txt"
+    git -C "$work/deploy" add revisions.txt
+  fi
   git -C "$work/deploy" commit -q -m "Publish map built from xian-map ${source_commit:0:7}"
   git -C "$work/deploy" push -q --force-with-lease="refs/heads/gh-pages:$previous" "$remote" gh-pages
   echo "published to gh-pages"
@@ -98,17 +144,17 @@ publish_site() {
 
 case "${1:-}" in
   "")
-    build_site "$work/site" no
+    build_site "$work/site" manual
     publish_site "$work/site/index.html" manual
     ;;
-  --ci-build)
-    build_site "${2:?pass the site output directory}" yes
+  --ci-build|--ci-refresh)
+    build_site "${2:?pass the site output directory}" "${1#--ci-}"
     ;;
   --ci-publish)
     publish_site "${2:?pass the path to index.html}" ci
     ;;
   *)
-    echo "Usage: $0 [--ci-build DIRECTORY | --ci-publish INDEX_HTML]" >&2
+    echo "Usage: $0 [--ci-build DIRECTORY | --ci-refresh DIRECTORY | --ci-publish INDEX_HTML]" >&2
     exit 2
     ;;
 esac
