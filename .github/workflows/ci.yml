@@ -31,6 +31,7 @@ jobs:
     needs: test
     outputs:
       changed: ${{ steps.build.outputs.changed }}
+      moves: ${{ steps.build.outputs.moves }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -38,11 +39,13 @@ jobs:
       pages: read
     environment: pages-build
     steps:
-      - uses: actions/checkout@v6
+      - &checkout-map
+        uses: actions/checkout@v6
         with:
           path: workspace/xian-map
           persist-credentials: false
-      - name: Get read-only access to xian-bridge
+      - &bridge-token
+        name: Get read-only access to xian-bridge
         id: bridge-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -51,9 +54,12 @@ jobs:
           owner: xian-technology
           repositories: xian-bridge
           permission-contents: read
-      - uses: actions/checkout@v6
+      - &checkout-bridge
+        uses: actions/checkout@v6
         with:
           repository: xian-technology/xian-bridge
+          # Keep previous trees available without persisting the private token.
+          fetch-depth: 0
           path: workspace/xian-bridge
           token: ${{ steps.bridge-token.outputs.token }}
           persist-credentials: false
@@ -73,6 +79,7 @@ jobs:
           site="$RUNNER_TEMP/xian-map-pages"
           workspace/xian-map/scripts/publish-pages.sh "$mode" "$site"
           if [[ -f "$site/index.html" ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          if [[ -f "$site/moves.json" ]]; then echo "moves=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v4
         if: steps.build.outputs.changed == 'true'
         with:
@@ -82,9 +89,40 @@ jobs:
           overwrite: true
           retention-days: 1
 
-  publish-pages:
+  verify-moves:
     needs: build-pages
-    if: needs.build-pages.outputs.changed == 'true'
+    if: needs.build-pages.outputs.moves == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    environment: pages-build
+    outputs:
+      digest: ${{ steps.verify.outputs.digest }}
+    steps:
+      - *checkout-map
+      - *bridge-token
+      - *checkout-bridge
+      - &download-map
+        uses: actions/download-artifact@v4
+        with:
+          name: xian-map-pages
+          path: ${{ runner.temp }}/xian-map-pages
+      - name: Verify moves against fresh default branches
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site="$RUNNER_TEMP/xian-map-pages"
+          workspace/xian-map/scripts/publish-pages.sh --ci-verify "$site"
+          sha256sum "$site/moves.json" | awk '{print "digest=" $1}' >> "$GITHUB_OUTPUT"
+
+  publish-pages:
+    needs: [build-pages, verify-moves]
+    if: >-
+      !cancelled() && needs.build-pages.result == 'success' && needs.build-pages.outputs.changed == 'true' &&
+      (needs.verify-moves.result == 'skipped' || needs.verify-moves.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,17 +131,19 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: xian-map-pages
-          path: ${{ runner.temp }}/xian-map-pages
+      - *download-map
       - name: Publish to GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}
+          VERIFIED_DIGEST: ${{ needs.verify-moves.outputs.digest }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
+          moves="$RUNNER_TEMP/xian-map-pages/moves.json"
+          if [[ -f "$moves" ]]; then
+            echo "$VERIFIED_DIGEST  $moves" | sha256sum --check
+          fi
           gh auth setup-git --hostname github.com
           scripts/publish-pages.sh --ci-publish "$RUNNER_TEMP/xian-map-pages/index.html"

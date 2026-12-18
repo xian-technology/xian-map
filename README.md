@@ -227,9 +227,28 @@ Several pushes can land in one refresh. Feature branches appear after merge.
 The local `out/` folder follows the checkouts on disk when you run the build.
 
 The refresh updates files, line counts, imports and structural call graphs.
-The build logs flag drift as a warning and the map groups unmatched files by
-folder. Review `capabilities.json` when responsibilities or runtime protocols
-change. The generator cannot infer a new service boundary or rewrite a summary.
+When the drift check reports a problem, CI also checks for file moves since
+the last published revision of each changed repo.
+
+### Automatic path updates
+
+CI follows a move within one repository when the old path disappeared, the
+new path appeared, and the same nonempty Git blob occurs exactly once in
+each tree. Both files must be ordinary source files with the same extension.
+The old path must have a known capability and the new path must be unclaimed.
+CI replaces an exact path or adds a literal path alongside an existing glob.
+
+A separate read-only job repeats the comparison from fresh default branches.
+The publisher checks the verified change list, commits only `capabilities.json`
+to `main` with a fast-forward push, and publishes the corrected map in the
+same run. If verification fails or `main` advances, the next refresh can retry.
+Local builds and `--check` leave the definitions untouched.
+
+Look for **Capability drift for review** in the Actions run summary. New files,
+ambiguous moves and moves with edits need review when the existing paths
+cannot place them. The map shows unclaimed files by folder. Review summaries,
+purposes and runtime links against the source when responsibilities change.
+Broad globs can cover a new subsystem without triggering drift.
 
 ### Routine
 
@@ -282,7 +301,7 @@ change, and the tests tell it when it is done.
 
 ## Publishing to GitHub Pages
 
-After tests pass on a push to `xian-map/main`, GitHub Actions rebuilds the
+After tests pass on a push to the `main` branch of `xian-map`, GitHub Actions rebuilds the
 map and publishes it via `gh-pages`. Hourly runs and **Actions → CI → Run workflow**
 on `main` skip the rebuild and publication when the latest successful Pages
 build already covers the same repositories and commits. The check uses the
@@ -431,6 +450,7 @@ offsets, comparisons between values that are never equal).
 ```
 xian-map/
 ├── build.py                 # generator and drift check
+├── capability_moves.py      # match source moves and update literal paths
 ├── capabilities.json        # the hand-written part: capabilities, tags, runtime links
 ├── viewer/
 │   ├── index.html           # page template
@@ -440,6 +460,8 @@ xian-map/
 │   └── publish-pages.sh     # build without private repos (except show_private), push to gh-pages
 ├── tests/
 │   ├── test_build.py
+│   ├── test_capability_moves.py
+│   ├── test_pages.py
 │   └── layout.test.cjs
 ├── docs/                    # screenshots for this README
 ├── .github/workflows/ci.yml

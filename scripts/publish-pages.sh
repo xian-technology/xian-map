@@ -42,6 +42,31 @@ read_published_revisions() {
   fi
 }
 
+check_capabilities() {
+  if python3 "$repo_root/build.py" --check "$@" > "$work/findings"; then
+    cat "$work/findings"
+    return
+  fi
+  if [ -f "$work/published" ]; then
+    python3 "$repo_root/capability_moves.py" "$work/moves.json" "$work/published" "$work/revisions.txt"
+    if [ -f "$work/moves.json" ]; then
+      if python3 "$repo_root/build.py" --check "$@" > "$work/findings"; then
+        cat "$work/findings"
+        return
+      fi
+    fi
+  fi
+  echo "::warning::Review the remaining map drift. Unmatched files will appear by folder."
+  cat "$work/findings"
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    {
+      echo '### Capability drift for review'
+      echo
+      sed 's/^/    /' "$work/findings"
+    } >> "$GITHUB_STEP_SUMMARY"
+  fi
+}
+
 build_site() {
   local site=$1 mode=$2 name remote visibility url
   local -a excludes=()
@@ -82,8 +107,10 @@ PYTHON
     printf '%s\thttps://github.com/%s.git\n' "$name" "$remote" >> "$work/included"
   done < "$work/candidates"
 
-  if [ "$mode" = refresh ]; then
+  if [ "$mode" != manual ]; then
     read_published_revisions
+  fi
+  if [ "$mode" = refresh ]; then
     revisions > "$work/current"
     if cmp -s "$work/current" "$work/published"; then
       echo "The published map already covers these revisions."
@@ -98,16 +125,35 @@ PYTHON
     done < "$work/included"
     revisions | tee "$work/revisions.txt"
     python3 "$workspace/xian-meta/scripts/graphify_workspace.py" refresh
-    if ! python3 "$repo_root/build.py" --check ${excludes[@]+"${excludes[@]}"}; then
-      echo "::warning::Review the map drift findings above. Unmatched files will appear by folder."
-    fi
+    check_capabilities ${excludes[@]+"${excludes[@]}"}
   fi
   python3 "$repo_root/build.py" --out "$work/build" ${excludes[@]+"${excludes[@]}"}
   mkdir -p "$site"
   cp "$work/build/code-map.html" "$site/index.html"
   if [ "$mode" != manual ]; then
     cp "$work/revisions.txt" "$site/revisions.txt"
+    if [ -f "$work/moves.json" ]; then
+      cp "$work/moves.json" "$site/moves.json"
+    fi
   fi
+}
+
+verify_moves() {
+  # A separate read-only runner repeats the comparison without running any
+  # sibling code. Only use the artifact to select which repositories to check.
+  local site=$1 name
+  read_published_revisions
+  jq -er 'keys[]' "$site/moves.json" > "$work/names"
+  while IFS= read -r name; do
+    [[ "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || return 1
+    if [ "$name" != xian-bridge ]; then
+      git clone --quiet --no-checkout --depth 1 --filter=blob:none \
+        "https://github.com/${GITHUB_REPOSITORY%/*}/$name.git" "$workspace/$name"
+    fi
+    git -C "$workspace/$name" log -1 --format="$name %H" >> "$work/heads"
+  done < "$work/names"
+  python3 "$repo_root/capability_moves.py" "$work/verified" "$work/published" "$work/heads"
+  cmp "$work/verified" "$site/moves.json"
 }
 
 publish_site() {
@@ -120,6 +166,18 @@ publish_site() {
     if [ "$source_commit" != "$main" ]; then
       echo "Skipping Pages deployment because main has moved to $main"
       return
+    fi
+    local site
+    site=$(dirname "$index")
+    if [ -f "$site/moves.json" ]; then
+      # Replay only path moves against the clean publisher checkout.
+      python3 "$repo_root/capability_moves.py" "$site/moves.json"
+      git -C "$repo_root" diff --check -- capabilities.json
+      git -C "$repo_root" commit -m "Follow verified source moves in the workspace map" -- capabilities.json
+      git -C "$repo_root" push origin HEAD:main
+      source_commit=$(git -C "$repo_root" rev-parse HEAD)
+      sed "s/^xian-map .*/xian-map $source_commit/" "$site/revisions.txt" > "$work/updated"
+      mv "$work/updated" "$site/revisions.txt"
     fi
   fi
 
@@ -150,11 +208,14 @@ case "${1:-}" in
   --ci-build|--ci-refresh)
     build_site "${2:?pass the site output directory}" "${1#--ci-}"
     ;;
+  --ci-verify)
+    verify_moves "${2:?pass the site output directory}"
+    ;;
   --ci-publish)
     publish_site "${2:?pass the path to index.html}" ci
     ;;
   *)
-    echo "Usage: $0 [--ci-build DIRECTORY | --ci-refresh DIRECTORY | --ci-publish INDEX_HTML]" >&2
+    echo "Usage: $0 [--ci-build DIRECTORY | --ci-refresh DIRECTORY | --ci-verify DIRECTORY | --ci-publish INDEX_HTML]" >&2
     exit 2
     ;;
 esac
