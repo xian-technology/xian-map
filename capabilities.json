@@ -784,15 +784,18 @@
     },
 
     "xian-technology-web": {
-      "summary": "Project website (Reflex).",
+      "summary": "Project website (Astro).",
       "capabilities": [
-        {"id": "examples", "name": "Contract lab & tutorials", "tags": ["docs", "contracts", "execution"],
-         "summary": "Runs editable sample contracts in isolated WebAssembly sessions and displays results, chi usage and compiler errors.",
-         "purpose": "Lets visitors try Python contracts in the browser without a wallet or node.",
-         "paths": ["xian_tech/pages/samples.py", "xian_tech/pages/tutorials.py", "xian_tech/state/samples.py",
-                   "assets/js/lab/*", "assets/vm/*"]},
+        {"id": "examples", "name": "Contract lab", "tags": ["docs", "contracts", "execution"],
+         "summary": "Deploys an editable token contract in a browser worker on the published WebAssembly VM and shows return values, chi, writes, events and state changes.",
+         "purpose": "Lets visitors try a Python contract in the browser without a wallet or node.",
+         "paths": ["src/sections/Lab*.astro", "public/js/lab/*", "public/vm/*"]},
+        {"id": "server", "name": "Roadmap & contact", "tags": ["ui"],
+         "summary": "Server-rendered roadmap from the Fizzy API and a contact form that validates, rate-limits and sends mail over SMTP.",
+         "purpose": "Shows the live roadmap and lets people reach the foundation from the site.",
+         "paths": ["src/server/*", "src/lib/contact-rules.ts", "src/pages/roadmap.astro", "src/pages/contact.astro"]},
         {"id": "site", "name": "Website", "tags": ["ui", "docs"],
-         "summary": "Reflex pages, project search, developer resources, agent access and contact forms.",
+         "summary": "Prerendered Astro pages: the homepage sections, ecosystem links, developer resources and agent access through llms.txt.",
          "purpose": "The project's public face for new users and developers.",
          "paths": ["*"]}
       ]
