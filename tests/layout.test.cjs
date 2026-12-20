@@ -345,8 +345,8 @@ const REPOS = [
     cap("xian-contracting", "vm", "VM interpreter", { tags: ["execution"], languages: [["Rust", 40000]], files: [["packages/vm/src/interpreter.rs", "Rust", 40000]] }),
     cap("xian-contracting", "zk", "Zero-knowledge proofs", { tags: ["zk"], languages: [["Python", 4400], ["Rust", 4300]] }),
   ] },
-  { name: "cometbft", summary: "Consensus engine.", external: true, capabilities: [
-    cap("cometbft", "rpc", "JSON-RPC", { tags: ["rpc"], languages: [["Go", null]] }),
+  { name: "external-node", summary: "Consensus engine.", external: true, capabilities: [
+    cap("external-node", "rpc", "JSON-RPC", { tags: ["rpc"], languages: [["Go", null]] }),
   ] },
 ];
 
@@ -389,9 +389,9 @@ test("a language lens lists capabilities by how much of that language they hold"
 test("a tag lens sorts by size, external capabilities last, and both filters combine", () => {
   const byTag = layout.lens(REPOS, { tag: "linting" });
   assert.deepEqual(byTag.items.map((i) => [i.id, i.amount]), [["xian-contracting/linting", 2400], ["xian-linter/linter", 450]]);
-  assert.deepEqual(layout.lens(REPOS, { tag: "rpc" }).items.map((i) => [i.id, i.amount]), [["cometbft/rpc", null]]);
+  assert.deepEqual(layout.lens(REPOS, { tag: "rpc" }).items.map((i) => [i.id, i.amount]), [["external-node/rpc", null]]);
   assert.deepEqual(layout.lens(REPOS, { lang: "Python", tag: "zk" }).items.map((i) => i.id), ["xian-contracting/zk"]);
-  assert.deepEqual(layout.lens(REPOS, { lang: "Go" }), { items: [{ id: "cometbft/rpc", repo: "cometbft", amount: null }], repos: 1, loc: 0 });
+  assert.deepEqual(layout.lens(REPOS, { lang: "Go" }), { items: [{ id: "external-node/rpc", repo: "external-node", amount: null }], repos: 1, loc: 0 });
 });
 
 test("a capability with zero lines still ranks above an external system with none", () => {
