@@ -619,8 +619,8 @@
       ]
     },
 
-    "xian-contracting-hub-web": {
-      "summary": "Contract hub: browse, publish, lint and rate contracts (Reflex app).",
+    "xian-hub-web": {
+      "summary": "Xian Hub catalogs products, standards and contracts as versioned packages.",
       "capabilities": [
         {"id": "linting", "name": "Contract linting", "tags": ["linting"],
          "summary": "Lints submitted contracts with xian-linter.",
@@ -640,7 +640,7 @@
          "paths": ["contracting_hub/models/*", "contracting_hub/repositories/*", "migrations/*"]},
         {"id": "ui", "name": "Pages, states & components", "tags": ["ui"],
          "summary": "Reflex pages, state and components, the admin included.",
-         "purpose": "Where developers browse contracts and admins curate them.",
+         "purpose": "Developers inspect and download package releases and admins curate the catalog.",
          "paths": ["contracting_hub/pages/*", "contracting_hub/states/*", "contracting_hub/components/*",
                    "contracting_hub/admin/*"]},
         {"id": "app", "name": "App shell", "tags": [],
