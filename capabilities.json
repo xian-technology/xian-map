@@ -134,10 +134,9 @@
       "summary": "Rust contract compiler, VM and storage with Python and WebAssembly bindings.",
       "capabilities": [
         {"id": "linting", "name": "Contract linting & conformance", "tags": ["linting", "compilation"],
-         "summary": "Python-side lint rules, whitelists and conformance checks for contract source.",
+         "summary": "Python-side conformance checks for contract source; lint rules and allow-lists come from the Rust compiler core.",
          "purpose": "Rejects contract code the chain would refuse before it is deployed, with the same rules on every side.",
-         "paths": ["src/contracting/compilation/linter.py", "src/contracting/compilation/whitelists.py",
-                   "src/contracting/compilation/*conformance.py"]},
+         "paths": ["src/contracting/compilation/*conformance.py"]},
         {"id": "compiler-py", "name": "Compilation pipeline (Python)", "tags": ["compilation"],
          "summary": "Python APIs for source normalization, compilation and artifacts delegate V2 compilation to the Rust core.",
          "purpose": "Lets Python tools check contracts offline with the compiler that validators use for source deployment.",
