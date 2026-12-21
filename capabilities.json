@@ -707,10 +707,6 @@
     "xian-contracts": {
       "summary": "Library of reusable application contracts.",
       "capabilities": [
-        {"id": "pool", "name": "Private XIAN escrow", "tags": ["contracts", "zk"], "contract": true,
-         "summary": "The experimental native pool escrows deposits, records spent serials and new notes, and pays verified withdrawals.",
-         "purpose": "Keeps private note value backed by XIAN held in the contract.",
-         "paths": ["contracts/native-shielded-pool/src/*"]},
         {"id": "library", "name": "Contract library", "tags": ["contracts"], "contract": true,
          "summary": "Tokens, staking, lotteries, nameservice and stream payments.",
          "purpose": "Reusable building blocks, so each app doesn't have to write and audit its own.",
@@ -865,7 +861,6 @@
     {"from": "xian-technology-web/examples", "to": "xian-contracting/vm-bindings", "kind": "native", "label": "Deploys and calls example contracts with VmChain in a browser worker"},
     {"from": "xian-contracting/execution-py", "to": "xian-contracting/vm-bindings", "kind": "native", "label": "PyO3 module xian_vm_core"},
     {"from": "xian-contracting/storage-py", "to": "xian-contracting/vm-bindings", "kind": "native", "label": "PyO3 LMDB store"},
-    {"from": "xian-contracts/pool", "to": "xian-contracting/zk", "kind": "native", "label": "matrict.verify validates deposit, payment and withdrawal records"},
     {"from": "xian-configs/pool", "to": "xian-contracting/zk", "kind": "native", "label": "Calls matrict.verify for the opt-in genesis pool"},
     {"from": "xian-js/shielded", "to": "xian-contracting/zk", "kind": "native", "label": "Calls xmt_call in the local MatRiCT+ WebAssembly module"},
     {"from": "xian-wallet-browser/shielded", "to": "xian-js/shielded", "kind": "native", "label": "Runs the wallet engine with the extension's packaged prover"},
