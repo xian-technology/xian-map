@@ -60,6 +60,10 @@
          "summary": "Rust entry point, configuration, build-time protobuf generation and application socket client.",
          "purpose": "Configures native processes and connects consensus to the Xian application.",
          "paths": ["malachite-node/*"]},
+        {"id": "native-app", "name": "Rust validator application", "tags": ["consensus", "execution"],
+         "summary": "Python-free application (xian-replay): genesis, admission and proposals, block execution on the shared VM, committed reads, simulation, governed patches and snapshot inspection.",
+         "purpose": "Lets a validator decide, commit and recover blocks without a Python interpreter; the Python application stays its differential reference.",
+         "paths": ["native-app/*"]},
         {"id": "abci-server", "name": "Application socket & handoff", "tags": ["consensus", "rpc"],
          "summary": "Runs the application sidecar's Unix socket and verifies the committed-state handoff.",
          "purpose": "Lets the consensus node validate proposals, commit transactions and query the matching application state.",
@@ -835,6 +839,10 @@
      "label": "Uses hybrid TLS for consensus and transaction relay between enrolled peers"},
     {"from": "xian-abci/native-node", "to": "xian-abci/abci-server", "kind": "abci",
      "label": "Protobuf application handoff over a Unix socket"},
+    {"from": "xian-abci/native-node", "to": "xian-abci/native-app", "kind": "abci",
+     "label": "Same protobuf handoff to the Rust application in the validator image"},
+    {"from": "xian-abci/native-app", "to": "xian-contracting/vm-block", "kind": "native",
+     "label": "Links xian-vm-core with the validator feature as a Rust crate"},
     {"from": "xian-py/client", "to": "xian-abci/native-rpc", "kind": "rpc", "label": "Queries application state and watches blocks and events"},
     {"from": "xian-py/transactions", "to": "xian-abci/native-rpc", "kind": "rpc", "label": "Broadcasts transactions and recovers receipts via tx, block and block_results"},
     {"from": "xian-js/client", "to": "xian-abci/native-rpc", "kind": "rpc", "label": "Queries state, broadcasts transactions and checks receipts against retained blocks and results"},
@@ -871,6 +879,7 @@
     {"from": "xian-stack/localnet", "to": "xian-abci/abci-server", "kind": "runs", "label": "Supervises one application process per local node"},
     {"from": "xian-stack/localnet", "to": "xian-abci/native-node", "kind": "runs", "label": "Starts and monitors the native localnet nodes"},
     {"from": "xian-stack/ops", "to": "xian-abci/abci-server", "kind": "runs", "label": "Starts the Xian application process"},
-    {"from": "xian-stack/ops", "to": "xian-abci/native-node", "kind": "runs", "label": "Starts the Rust Malachite node"}
+    {"from": "xian-stack/ops", "to": "xian-abci/native-node", "kind": "runs", "label": "Starts the Rust Malachite node"},
+    {"from": "xian-stack/ops", "to": "xian-abci/native-app", "kind": "runs", "label": "Runs xian-replay serve beside the node in the validator image"}
   ]
 }
