@@ -564,6 +564,28 @@
       ]
     },
 
+    "xian-dao": {
+      "summary": "DAOs: shared treasuries governed by votes, and their website.",
+      "capabilities": [
+        {"id": "contracts", "name": "DAO contracts", "tags": ["contracts"], "contract": true,
+         "summary": "Ledger of voting power, the DAO itself and the factory that creates DAOs.",
+         "purpose": "Holds the funds of a group and carries out what its members approve.",
+         "paths": ["contracts/*"]},
+        {"id": "web-lib", "name": "Reads, rules & wording", "tags": ["ui"],
+         "summary": "Reads DAOs from the node, checks forms and says in words what a proposal does.",
+         "purpose": "Lets voters see what a proposal would do before they vote.",
+         "paths": ["src/lib/*"]},
+        {"id": "web-ui", "name": "Web UI", "tags": ["ui"],
+         "summary": "Pages to browse and create DAOs, propose, vote, delegate and execute.",
+         "purpose": "Where members use their DAO.",
+         "paths": ["src/*"]},
+        {"id": "scripts", "name": "Scripts", "tags": ["release"],
+         "summary": "Builds the factory, deploys the contracts, measures costs and fills a demo network.",
+         "purpose": "Installs and checks the DAO contracts.",
+         "paths": ["*"]}
+      ]
+    },
+
     "xian-dex": {
       "summary": "SnakX DEX: AMM contracts and web app.",
       "capabilities": [
