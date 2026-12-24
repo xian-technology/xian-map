@@ -173,7 +173,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-strong); border-botto
 .repo-summary { margin: 4px 0 10px; color: var(--ink-2); font-size: 12.5px; }
 .caps { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 7px; }
 .card { text-align: left; border: 1px solid var(--line); border-left: 3px solid var(--lang, var(--line-strong)); border-radius: var(--radius-sm);
-  background: var(--surface); padding: 7px 9px 8px; display: grid; gap: 3px; min-width: 0; transition: opacity .15s, box-shadow .15s, border-color .15s; }
+  background: var(--surface); padding: 7px 9px 8px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; transition: opacity .15s, box-shadow .15s, border-color .15s; }
 .card:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
 .card.unmapped { border-style: dashed; border-left-style: solid; }
 .card.selected { box-shadow: 0 0 0 2px var(--accent); }
