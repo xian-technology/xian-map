@@ -1,13 +1,14 @@
 # Agent guide
 
-This repo builds an interactive map of the Xian workspace. Everything an agent
-needs is in `README.md`; this file only points at the parts that matter most.
+This repo builds an interactive map of the Xian workspace. `README.md` introduces it and
+`docs/MAINTAINING.md` has every procedure; this file only points at the parts that
+matter most.
 
-- To update the map, follow **Keeping the map up to date** in `README.md`:
+- To update the map, follow **Keeping the Map Up to Date** in `docs/MAINTAINING.md`:
   run `python3 build.py --check`, fix each finding the way the table there
   describes, then `python3 build.py`.
 - `capabilities.json` is the only hand-written data. Its format is described
-  under **capabilities.json reference**. Verify a new runtime link with a
+  under **`capabilities.json` Reference** in the same file. Verify a new runtime link with a
   source search before adding it; never invent one. Every capability needs a
   `summary` (what it does) and a `purpose` (why the system needs it), written
   from the code, not guessed.
