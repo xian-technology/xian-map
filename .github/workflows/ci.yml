@@ -16,11 +16,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
       - name: Generator and layout tests
@@ -40,7 +40,7 @@ jobs:
     environment: pages-build
     steps:
       - &checkout-map
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: workspace/xian-map
           persist-credentials: false
@@ -55,7 +55,7 @@ jobs:
           repositories: xian-bridge
           permission-contents: read
       - &checkout-bridge
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: xian-technology/xian-bridge
           # Keep previous trees available without persisting the private token.
@@ -63,7 +63,7 @@ jobs:
           path: workspace/xian-bridge
           token: ${{ steps.bridge-token.outputs.token }}
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Check revisions and build the public map
@@ -80,7 +80,7 @@ jobs:
           workspace/xian-map/scripts/publish-pages.sh "$mode" "$site"
           if [[ -f "$site/index.html" ]]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
           if [[ -f "$site/moves.json" ]]; then echo "moves=true" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.build.outputs.changed == 'true'
         with:
           name: xian-map-pages
@@ -105,7 +105,7 @@ jobs:
       - *bridge-token
       - *checkout-bridge
       - &download-map
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: xian-map-pages
           path: ${{ runner.temp }}/xian-map-pages
@@ -128,7 +128,7 @@ jobs:
       contents: write
       pages: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - *download-map
