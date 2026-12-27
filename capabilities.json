@@ -497,6 +497,8 @@
          "purpose": "Keeps signing keys under the wallet owner's control and supports watch-only accounts.",
          "paths": ["src/xian_wallet_cli/accounts_cli.py", "src/xian_wallet_cli/hybrid_transitions.py", "src/xian_wallet_cli/vault.py",
                    "src/xian_wallet_cli/addresses.py", "src/xian_wallet_cli/upgrade_cli.py",
+                   "src/xian_wallet_cli/wallet_file.py", "src/xian_wallet_cli/wallet_import.py",
+                   "src/xian_wallet_cli/wallet_export.py",
                    "src/xian_wallet_cli/files.py", "src/xian_wallet_cli/state.py"]},
         {"id": "signing", "name": "Proposals and signing", "tags": ["wallet", "security"],
          "summary": "Transaction proposals, approvals, nonce reservations and the transaction journal.",
