@@ -493,9 +493,10 @@
       "summary": "Terminal wallet for reviewing, signing and submitting Xian transactions.",
       "capabilities": [
         {"id": "custody", "name": "Accounts and key storage", "tags": ["wallet", "storage", "crypto"],
-         "summary": "Creates accounts, rotates and recovers hybrid keys, stores encrypted credentials and verifies receive addresses against chain policy.",
+         "summary": "Creates, restores and upgrades accounts, replaces their keys, stores encrypted credentials and shows the address that works on the network in use.",
          "purpose": "Keeps signing keys under the wallet owner's control and supports watch-only accounts.",
          "paths": ["src/xian_wallet_cli/accounts_cli.py", "src/xian_wallet_cli/hybrid_transitions.py", "src/xian_wallet_cli/vault.py",
+                   "src/xian_wallet_cli/addresses.py", "src/xian_wallet_cli/upgrade_cli.py",
                    "src/xian_wallet_cli/files.py", "src/xian_wallet_cli/state.py"]},
         {"id": "signing", "name": "Proposals and signing", "tags": ["wallet", "security"],
          "summary": "Transaction proposals, approvals, nonce reservations and the transaction journal.",
