@@ -279,7 +279,7 @@
          "paths": ["scripts/release*", "scripts/verify_release_reproducibility.py", "scripts/trusted_publishers.py",
                    "scripts/export_python_runtime_requirements.py", "scripts/package_monitoring.py"]},
         {"id": "intentkit", "name": "IntentKit services", "tags": ["ai", "deployment", "testing"],
-         "summary": "Manages optional IntentKit services with Docker Compose, checks localnet identity and exercises x402 payments.",
+         "summary": "Manages optional IntentKit services with Docker or Podman Compose, checks localnet identity and exercises x402 payments.",
          "purpose": "Lets operators run agents against the intended Malachite development network.",
          "paths": ["scripts/intentkit_backend.py", "scripts/native_intentkit.py", "scripts/intentkit-x402-localnet-smoke.py"]},
         {"id": "backends", "name": "Stack command backend", "tags": ["deployment", "observability"],
