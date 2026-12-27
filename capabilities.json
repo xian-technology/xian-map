@@ -299,9 +299,9 @@
          "purpose": "Qualifies a validator without Python on private networks before it can replace the signed image.",
          "paths": ["scripts/validator_*.py", "docker/malachite/run-validator.sh"]},
         {"id": "ops", "name": "Stack tooling", "tags": ["deployment"],
-         "summary": "Node container entrypoint, stack environment, genesis fee settings and monitoring rule tests.",
+         "summary": "Node container entrypoint, stack environment, genesis fee settings, monitoring rule tests and the alert for treasury payouts.",
          "purpose": "The glue that starts and configures the containers; running a node depends on it.",
-         "paths": ["scripts/*", "docker/*"]}
+         "paths": ["scripts/*", "docker/*", "monitoring/*"]}
       ]
     },
 
