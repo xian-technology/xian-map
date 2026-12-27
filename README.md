@@ -47,9 +47,8 @@ Press <kbd>/</kbd> to search, and <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to swit
 
 ## Quick Start
 
-You need Python 3.11 or newer and git. Nothing is installed: the generator uses the
-standard library, and the page's libraries are included. Node.js is needed only for the
-layout tests.
+Use Python 3.14 and Git. The generator uses the standard library, and the page's
+libraries are included. Node.js is needed only for the layout tests.
 
 Clone `xian-map` beside the other Xian repos. `xian-meta` must be there, because it holds
 the list of repos:

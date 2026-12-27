@@ -17,9 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+      - &setup-python
+        name: Set up Python 3.14
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: "3.11"
+          python-version: "3.14"
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
@@ -63,9 +65,7 @@ jobs:
           path: workspace/xian-bridge
           token: ${{ steps.bridge-token.outputs.token }}
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12"
+      - *setup-python
       - name: Check revisions and build the public map
         id: build
         env:
@@ -109,6 +109,7 @@ jobs:
         with:
           name: xian-map-pages
           path: ${{ runner.temp }}/xian-map-pages
+      - *setup-python
       - name: Verify moves against fresh default branches
         id: verify
         env:
@@ -132,6 +133,7 @@ jobs:
         with:
           persist-credentials: false
       - *download-map
+      - *setup-python
       - name: Publish to GitHub Pages
         env:
           GH_TOKEN: ${{ github.token }}
