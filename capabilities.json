@@ -831,7 +831,7 @@
       "summary": "Telegram bot with a plugin per command.",
       "capabilities": [
         {"id": "plugins", "name": "Command plugins", "tags": ["automation"],
-         "summary": "One plugin per command: buy bot, charts, lottery, events, tokens, testnet faucet and more.",
+         "summary": "One plugin per command: buy bot, charts, lottery, tokens, testnet faucet and more.",
          "purpose": "Brings chain data and actions into Telegram communities.",
          "paths": ["plg/*"]},
         {"id": "core", "name": "Bot core", "tags": ["automation"],
