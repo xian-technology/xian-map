@@ -743,6 +743,28 @@
       ]
     },
 
+    "xian-names": {
+      "summary": "Xian Names: names for accounts, auctions of them, and their website.",
+      "capabilities": [
+        {"id": "nameservice", "name": "Name registry", "tags": ["contracts"], "contract": true,
+         "summary": "Sells names for a period or forever, resolves them to accounts and stores records such as a picture (XSC-006).",
+         "purpose": "Gives accounts readable names that wallets, bots and contracts can look up.",
+         "paths": ["contracts/con_nameservice.py"]},
+        {"id": "auctions", "name": "Name auctions", "tags": ["contracts"], "contract": true,
+         "summary": "Holds a name and the highest bid until the auction is finished; no owner and no fee.",
+         "purpose": "Lets accounts sell their names safely.",
+         "paths": ["contracts/*"]},
+        {"id": "web", "name": "Web app", "tags": ["ui"],
+         "summary": "Find and buy names, edit the page of a name, statistics and auctions.",
+         "purpose": "Where people get and trade names without opening a wallet's settings.",
+         "paths": ["web/*"]},
+        {"id": "scripts", "name": "Scripts", "tags": ["release"],
+         "summary": "Keeps the bundle hashes current and installs the contracts.",
+         "purpose": "Installs and checks the name contracts.",
+         "paths": ["*"]}
+      ]
+    },
+
     "xian-nft": {
       "summary": "NFT marketplace: contracts, web app and Python minting client.",
       "capabilities": [
@@ -768,10 +790,6 @@
     "xian-contracts": {
       "summary": "Library of reusable application contracts.",
       "capabilities": [
-        {"id": "nameservice", "name": "Nameservice", "tags": ["contracts"], "contract": true,
-         "summary": "Registers and renews names, resolves them to accounts and stores records such as an avatar (XSC-006).",
-         "purpose": "Gives accounts readable names that wallets, bots and contracts can look up.",
-         "paths": ["contracts/nameservice/*"]},
         {"id": "library", "name": "Contract library", "tags": ["contracts"], "contract": true,
          "summary": "Tokens, staking, lotteries with shared entropy, stream payments, profiles, scheduled actions and turn-based games.",
          "purpose": "Reusable building blocks, so each app doesn't have to write and audit its own.",
@@ -954,15 +972,17 @@
      "label": "Inspects and prunes stores and exports, witnesses and restores certified snapshots"},
     {"from": "xian-cli/operations", "to": "xian-abci/native-rpc", "kind": "rpc",
      "label": "Reads status, readiness, peers and index health"},
-    {"from": "xian-configs/product-contracts", "to": "xian-contracts/nameservice", "kind": "copy",
+    {"from": "xian-configs/product-contracts", "to": "xian-names/nameservice", "kind": "copy",
      "label": "Pinned copy of con_nameservice, checked against its bundle hash"},
     {"from": "xian-configs/product-contracts", "to": "xian-dex/contracts", "kind": "copy",
      "label": "Pinned copies of con_pairs, con_dex and con_dex_helper"},
     {"from": "xian-configs/product-contracts", "to": "xian-dao/contracts", "kind": "copy",
      "label": "Pinned copies of con_dao_power and con_dao_factory"},
-    {"from": "xian-js/names", "to": "xian-contracts/nameservice", "kind": "contract",
+    {"from": "xian-js/names", "to": "xian-names/nameservice", "kind": "contract",
      "label": "Reads names, records and events of con_nameservice"},
-    {"from": "xian-tg-bot/plugins", "to": "xian-contracts/nameservice", "kind": "contract",
+    {"from": "xian-js/names", "to": "xian-names/auctions", "kind": "contract",
+     "label": "Reads auctions and builds the calls for them"},
+    {"from": "xian-tg-bot/plugins", "to": "xian-names/nameservice", "kind": "contract",
      "label": "Resolves a recipient name with con_nameservice.resolve before sending"},
     {"from": "xian-js/wallet-connection", "to": "xian-wallet-mobile/walletconnect", "kind": "walletconnect",
      "label": "Pairs with the phone wallet and sends calls for approval"},
