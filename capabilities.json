@@ -700,13 +700,12 @@
          "summary": "Database models, repositories and migrations.",
          "purpose": "Stores contracts as immutable versions, with their ratings and packages.",
          "paths": ["contracting_hub/models/*", "contracting_hub/repositories/*", "migrations/*"]},
-        {"id": "ui", "name": "Pages, states & components", "tags": ["ui"],
-         "summary": "Reflex pages, state and components, the admin included.",
+        {"id": "ui", "name": "Website", "tags": ["ui"],
+         "summary": "Server-rendered pages, templates and styles, the admin included.",
          "purpose": "Developers inspect and download package releases and admins curate the catalog.",
-         "paths": ["contracting_hub/pages/*", "contracting_hub/states/*", "contracting_hub/components/*",
-                   "contracting_hub/admin/*"]},
+         "paths": ["contracting_hub/web/*"]},
         {"id": "app", "name": "App shell", "tags": [],
-         "summary": "App setup, config, theme, database and hosting.",
+         "summary": "App setup, config, database and catalog API.",
          "purpose": "Starts and configures the hub.",
          "paths": ["*"]}
       ]
