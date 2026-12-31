@@ -440,15 +440,28 @@ def _add_script_imports(edges, scan, path, cap_id, source, packages, by_name) ->
 def widen_exclusion(taxonomy: Taxonomy, exclude) -> frozenset:
     """Also leave out external systems that only excluded repos connect to, so
     nothing on the page hints at what was left out."""
-    widened = set(exclude)
-    for name, spec in taxonomy.repos.items():
-        if not spec.external:
-            continue
-        others = [{_repo_of(l.source), _repo_of(l.target)} - {name} for l in taxonomy.links
-                  if name in (_repo_of(l.source), _repo_of(l.target))]
-        if others and all(other and other <= set(exclude) for other in others):
-            widened.add(name)
-    return frozenset(widened)
+    excluded = frozenset(exclude)
+    external = {name for name, spec in taxonomy.repos.items() if spec.external} - excluded
+    kept = taxonomy.repos.keys() - excluded - external
+    neighbors = {name: set() for name in taxonomy.repos}
+    for link in taxonomy.links:
+        source, target = _repo_of(link.source), _repo_of(link.target)
+        neighbors[source].add(target)
+        neighbors[target].add(source)
+    hidden = _linked_systems(excluded, neighbors, external)
+    shared = _linked_systems(kept, neighbors, external)
+    return excluded | (hidden - shared)
+
+
+def _linked_systems(roots, neighbors, external):
+    """Follow external-to-external links without crossing another code repo."""
+    pending = list(roots)
+    reached = set()
+    while pending:
+        new = (neighbors.get(pending.pop(), set()) & external) - reached
+        reached.update(new)
+        pending.extend(new)
+    return reached
 
 
 def _repo_of(capability_id: str) -> str:

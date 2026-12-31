@@ -118,6 +118,10 @@ links, commit and texts. Its GitHub links only open for people with access to it
 Add a repo there only when its owner wants it public on the map; any other
 private repo, including one that turns private later, stays hidden.
 
+The map also omits external systems connected only to excluded repos.
+This follows links between external systems in either direction. A system
+shared with a visible repo stays on the page unless explicitly excluded.
+
 The CI publisher records only included repositories in `revisions.txt`.
 A manual publication from local files has no such record, so the next
 automated check rebuilds from GitHub.

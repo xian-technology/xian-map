@@ -440,6 +440,25 @@ class WorkspaceBuildTest(unittest.TestCase):
         data, _ = code_map.build_map(self.root, code_map.parse_taxonomy(self.taxonomy_raw), self.manifest, exclude={"app"})
         self.assertEqual([repo["name"] for repo in data["repos"]], ["chain", "lib", "misc"])
 
+    def test_exclusion_follows_external_links_but_keeps_shared_and_unrelated_systems(self):
+        for name in ("relay", "standalone"):
+            self.taxonomy_raw["repos"][name] = {
+                "external": True,
+                "capabilities": [{"id": "api", "name": "API", "tags": [], "languages": ["Go"]}],
+            }
+        links = self.taxonomy_raw["links"]
+        links.append({"from": "relay/api", "to": "chain/rpc", "kind": "rpc"})
+
+        def names(exclude):
+            taxonomy = code_map.parse_taxonomy(self.taxonomy_raw)
+            data, _ = code_map.build_map(self.root, taxonomy, self.manifest, exclude=exclude)
+            return {repo["name"] for repo in data["repos"]}
+
+        self.assertEqual(names({"app"}), {"lib", "misc", "standalone"})
+        links.append({"from": "lib/core", "to": "relay/api", "kind": "rpc"})
+        self.assertEqual(names({"app"}), {"lib", "misc", "chain", "relay", "standalone"})
+        self.assertEqual(names({"app", "relay"}), {"lib", "misc", "standalone"})
+
     def test_cli_exclude_flag_drops_repos_from_the_page(self):
         taxonomy_path = self.root / "taxonomy.json"
         taxonomy_path.write_text(json.dumps(self.taxonomy_raw))
