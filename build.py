@@ -622,11 +622,12 @@ def repo_findings(scan: RepoScan, curated: bool, head: str, graph_commit: str | 
     return found
 
 
-def description_findings(taxonomy: Taxonomy) -> list[str]:
+def description_findings(taxonomy: Taxonomy, exclude=frozenset()) -> list[str]:
     """Capabilities the details panel cannot explain yet: each needs what it does
     (summary) and why it is there (purpose)."""
     return [f"{repo.name}: capability {cap.id} has no summary or purpose (describe it in capabilities.json)"
-            for repo in taxonomy.repos.values() for cap in repo.capabilities if not (cap.summary and cap.purpose)]
+            for repo in taxonomy.repos.values() if repo.name not in exclude
+            for cap in repo.capabilities if not (cap.summary and cap.purpose)]
 
 
 GITHUB_REMOTE = re.compile(r"(?:https://(?:[^@/]+@)?github\.com/|git@github\.com:|ssh://git@github\.com/)([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
@@ -664,23 +665,26 @@ def graph_commit(repo_root: Path) -> str | None:
     return graph.get("built_at_commit", "unknown") if graph else None
 
 
-def check(scans: list[RepoScan], taxonomy: Taxonomy, manifest: dict, exclude=frozenset()) -> int:
-    entries = manifest.get("repos", [])
-    exempt = {repo["name"] for repo in entries if repo.get("tier") == "exempt"}
+def _missing_checkouts(entries, scans: list[RepoScan], exclude) -> list[str]:
     present = {scan.name for scan in scans}
-    missing = sorted(
+    return sorted(
         repo["name"] for repo in entries
         if repo.get("clone_by_default", True) and not repo["name"].startswith(".")
         and repo["name"] not in present and repo["name"] not in exclude
     )
-    findings = [f"{name}: missing checkout" for name in missing]
+
+
+def check(scans: list[RepoScan], taxonomy: Taxonomy, manifest: dict, exclude=frozenset()) -> int:
+    entries = manifest.get("repos", [])
+    exempt = {repo["name"] for repo in entries if repo.get("tier") == "exempt"}
+    findings = [f"{name}: missing checkout" for name in _missing_checkouts(entries, scans, exclude)]
     findings += [
         line
         for scan in scans
         if not scan.spec.external
         for line in repo_findings(scan, scan.name in taxonomy.repos, head_commit(scan.root), graph_commit(scan.root),
                                   track_graph=scan.name not in exempt)
-    ] + description_findings(taxonomy)
+    ] + description_findings(taxonomy, exclude)
     for line in findings:
         print(line)
     if findings:

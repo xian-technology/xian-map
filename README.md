@@ -78,7 +78,7 @@ Open <http://localhost:8766/code-map.html>. The build also writes the data to
 | `--manifest` | `<workspace-root>/xian-meta/workspace-repos.json` | list of repos with categories and tiers |
 | `--taxonomy` | `capabilities.json` | the capability definitions |
 | `--out` | `out/` | where the page and data go |
-| `--exclude REPO` | none | leave a repo out, with every link that touches it; repeatable |
+| `--exclude REPO` | none | omit a repo and its links from the map and drift check. Repeat for each repo to omit. |
 | `--check` | off | report drift instead of building |
 
 ## Keeping the Map Up to Date

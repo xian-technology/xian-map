@@ -541,12 +541,25 @@ class WorkspaceBuildTest(unittest.TestCase):
             code = code_map.main(["--workspace-root", str(self.root), "--taxonomy", str(taxonomy_path), "--manifest", str(manifest_path), "--check"])
         self.assertEqual((code, stdout.getvalue()), (0, "No findings: the map is up to date.\n"))
 
+    def test_check_mode_skips_excluded_repos_and_their_external_systems(self):
+        # The remaining exempt repo has no drift. Only excluded capabilities lack descriptions.
+        self.taxonomy_raw["repos"]["misc"] = {"capabilities": []}
+        taxonomy_path = self.root / "taxonomy.json"
+        taxonomy_path.write_text(json.dumps(self.taxonomy_raw))
+        manifest_path = self.root / "manifest.json"
+        manifest_path.write_text(json.dumps(self.manifest))
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = code_map.main(["--workspace-root", str(self.root), "--taxonomy", str(taxonomy_path),
+                                  "--manifest", str(manifest_path), "--exclude", "app", "--exclude", "lib", "--check"])
+        self.assertEqual((code, stdout.getvalue()), (0, "No findings: the map is up to date.\n"))
+
     def test_check_mode_reports_only_missing_default_checkouts(self):
         taxonomy_path = self.root / "taxonomy.json"
         taxonomy_path.write_text("{}")
         manifest_path = self.root / "manifest.json"
         manifest_path.write_text(json.dumps({"repos": [
-            {"name": "required", "clone_by_default": True},
+            {"name": "required"},
             {"name": "optional", "clone_by_default": False},
             {"name": "excluded", "clone_by_default": True},
             {"name": ".github", "clone_by_default": True},
